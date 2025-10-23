@@ -23,21 +23,70 @@ class StatsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Stats')),
+      appBar: AppBar(
+        title: const Text('Flutter Todos'),
+        actions: const [
+          IconButton(
+            icon: Icon(Icons.more_vert),
+            onPressed: null,
+          ),
+        ],
+      ),
       body: Center(
         child: BlocBuilder<StatsBloc, StatsState>(
           builder: (context, state) {
             return Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Total: ${state.total}'),
-                Text('Active: ${state.active}'),
-                Text('Completed: ${state.completed}'),
+                _StatCard(
+                  label: 'Completed Todos',
+                  value: state.completed.toString(),
+                ),
+                const SizedBox(height: 32),
+                _StatCard(
+                  label: 'Active Todos',
+                  value: state.active.toString(),
+                ),
               ],
             );
           },
         ),
       ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 18,
+            color: Colors.white,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 48,
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
     );
   }
 }

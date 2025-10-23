@@ -19,17 +19,17 @@ class TodosOverviewFilterButton extends StatelessWidget {
         CheckedPopupMenuItem(
           value: TodosViewFilter.all,
           checked: filter == TodosViewFilter.all,
-          child: const Text('All'),
+          child: const Text('Show All'),
         ),
         CheckedPopupMenuItem(
           value: TodosViewFilter.activeOnly,
           checked: filter == TodosViewFilter.activeOnly,
-          child: const Text('Active'),
+          child: const Text('Show Active'),
         ),
         CheckedPopupMenuItem(
           value: TodosViewFilter.completedOnly,
           checked: filter == TodosViewFilter.completedOnly,
-          child: const Text('Completed'),
+          child: const Text('Show Completed'),
         ),
       ],
     );

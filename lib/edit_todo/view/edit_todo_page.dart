@@ -40,53 +40,57 @@ class EditTodoView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<EditTodoBloc>().state;
+    final isNewTodo = state.isNewTodo;
+    
     return Scaffold(
-      appBar: AppBar(title: Text(state.isNewTodo ? 'Add Todo' : 'Edit Todo')),
+      appBar: AppBar(
+        title: Text(isNewTodo ? 'Add Todo' : 'Edit Todo'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextFormField(
               key: const Key('editTodoView_title_textFormField'),
               initialValue: state.title,
-              decoration: const InputDecoration(labelText: 'Title'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+              decoration: const InputDecoration(
+                hintText: 'Title',
+                border: InputBorder.none,
+                hintStyle: TextStyle(color: Colors.grey),
+              ),
+              maxLines: null,
               onChanged: (v) =>
                   context.read<EditTodoBloc>().add(EditTodoTitleChanged(v)),
             ),
+            const SizedBox(height: 8),
             TextFormField(
               key: const Key('editTodoView_description_textFormField'),
               initialValue: state.description,
-              decoration: const InputDecoration(labelText: 'Description'),
+              style: const TextStyle(fontSize: 16),
+              decoration: const InputDecoration(
+                hintText: 'Description',
+                border: InputBorder.none,
+                hintStyle: TextStyle(color: Colors.grey),
+              ),
+              maxLines: null,
               onChanged: (v) => context.read<EditTodoBloc>().add(
                 EditTodoDescriptionChanged(v),
               ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                ElevatedButton(
-                  onPressed: () => context.read<EditTodoBloc>().add(
-                    const EditTodoSubmitted(),
-                  ),
-                  child: state.isNewTodo
-                      ? const Text('Add')
-                      : const Text('Save'),
-                ),
-                const SizedBox(width: 12),
-                if (!state.isNewTodo)
-                  OutlinedButton(
-                    onPressed: () async {
-                      final todo = state.initialTodo!;
-                      final navigator = Navigator.of(context);
-                      await context.read<TodosRepository>().deleteTodo(todo.id);
-                      navigator.pop();
-                    },
-                    child: const Text('Delete'),
-                  ),
-              ],
-            ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          context.read<EditTodoBloc>().add(const EditTodoSubmitted());
+        },
+        child: const Icon(Icons.check),
       ),
     );
   }

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todos_api/todos_api.dart';
 import 'package:flutter_todos/todos_overview/bloc/todos_overview_bloc.dart';
 import 'package:todos_repository/todos_repository.dart';
 import 'package:flutter_todos/todos_overview/view/todo_list_tile.dart';
 import 'package:flutter_todos/todos_overview/view/todos_overview_filter_button.dart';
 import 'package:flutter_todos/todos_overview/view/todos_overview_options_button.dart';
-import 'package:flutter_todos/stats/view/stats_page.dart';
 
 class TodosOverviewPage extends StatefulWidget {
   const TodosOverviewPage({super.key});
@@ -16,13 +14,11 @@ class TodosOverviewPage extends StatefulWidget {
 }
 
 class _TodosOverviewPageState extends State<TodosOverviewPage> {
-  late final TextEditingController _controller;
   late final TodosOverviewBloc _bloc;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController();
     _bloc = TodosOverviewBloc(todosRepository: context.read<TodosRepository>());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _bloc.add(const TodosOverviewSubscriptionRequested());
@@ -31,7 +27,6 @@ class _TodosOverviewPageState extends State<TodosOverviewPage> {
 
   @override
   void dispose() {
-    _controller.dispose();
     _bloc.close();
     super.dispose();
   }
@@ -40,58 +35,64 @@ class _TodosOverviewPageState extends State<TodosOverviewPage> {
   Widget build(BuildContext context) {
     return BlocProvider<TodosOverviewBloc>.value(
       value: _bloc,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Todos'),
-          actions: [
-            const TodosOverviewFilterButton(),
-            const TodosOverviewOptionsButton(),
-            IconButton(
-              tooltip: 'Stats',
-              icon: const Icon(Icons.show_chart),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<Widget>(builder: (_) => const StatsPage()),
+      child: BlocListener<TodosOverviewBloc, TodosOverviewState>(
+        listenWhen: (previous, current) =>
+            previous.lastDeletedTodo != current.lastDeletedTodo &&
+            current.lastDeletedTodo != null,
+        listener: (context, state) {
+          final deletedTodo = state.lastDeletedTodo!;
+          final messenger = ScaffoldMessenger.of(context);
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text('Deleted "${deletedTodo.title}"'),
+                action: SnackBarAction(
+                  label: 'Undo',
+                  onPressed: () {
+                    messenger.hideCurrentSnackBar();
+                    context
+                        .read<TodosOverviewBloc>()
+                        .add(const TodosOverviewUndoDeletionRequested());
+                  },
+                ),
               ),
-            ),
-          ],
-        ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                children: [
-                  Expanded(child: TextField(controller: _controller)),
-                  ElevatedButton(
-                    onPressed: () async {
-                      final text = _controller.text.trim();
-                      if (text.isNotEmpty) {
-                        await context.read<TodosRepository>().saveTodo(
-                          Todo(title: text),
-                        );
-                        _controller.clear();
-                      }
-                    },
-                    child: const Text('Add'),
+            );
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Flutter Todos'),
+            actions: const [
+              TodosOverviewFilterButton(),
+              TodosOverviewOptionsButton(),
+            ],
+          ),
+          body: BlocBuilder<TodosOverviewBloc, TodosOverviewState>(
+            builder: (context, state) {
+              if (state.status == TodosOverviewStatus.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (state.status == TodosOverviewStatus.failure) {
+                return const Center(child: Text('Failed to load todos'));
+              }
+
+              final todos = state.filteredTodos.toList();
+              if (todos.isEmpty) {
+                return const Center(
+                  child: Text(
+                    'No todos yet',
+                    style: TextStyle(fontSize: 16, color: Colors.grey),
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: BlocBuilder<TodosOverviewBloc, TodosOverviewState>(
-                builder: (context, state) {
-                  final todos = state.filteredTodos.toList();
-                  if (todos.isEmpty)
-                    return const Center(child: Text('No todos yet'));
-                  return ListView.builder(
-                    itemCount: todos.length,
-                    itemBuilder: (context, index) =>
-                        TodoListTile(todo: todos[index]),
-                  );
-                },
-              ),
-            ),
-          ],
+                );
+              }
+
+              return ListView.builder(
+                itemCount: todos.length,
+                itemBuilder: (context, index) => TodoListTile(todo: todos[index]),
+              );
+            },
+          ),
         ),
       ),
     );

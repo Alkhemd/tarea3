@@ -12,37 +12,86 @@ class TodoListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<TodosOverviewBloc>();
-    return ListTile(
-      title: Text(todo.title),
-      subtitle: Text(todo.description),
-      leading: Checkbox(
-        value: todo.isCompleted,
-        onChanged: (v) => bloc.add(
-          TodosOverviewTodoCompletionToggled(
-            todo: todo,
-            isCompleted: v ?? false,
-          ),
+    
+    return Dismissible(
+      key: Key('todoListTile_dismissible_${todo.id}'),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (direction) async {
+        return await showDialog<bool>(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              backgroundColor: const Color(0xFF2D2D2D),
+              title: const Text('Delete Todo'),
+              content: Text('Are you sure you want to delete "${todo.title}"?'),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('No'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text(
+                    'Yes',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ),
+              ],
+            );
+          },
+        ) ?? false;
+      },
+      onDismissed: (direction) {
+        bloc.add(TodosOverviewTodoDeleted(todo));
+      },
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        color: Colors.red,
+        child: const Icon(
+          Icons.delete,
+          color: Colors.white,
         ),
       ),
-      trailing: IconButton(
-        icon: const Icon(Icons.delete),
-        onPressed: () {
-          bloc.add(TodosOverviewTodoDeleted(todo));
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Todo deleted'),
-              action: SnackBarAction(
-                label: 'Undo',
-                onPressed: () =>
-                    bloc.add(const TodosOverviewUndoDeletionRequested()),
-              ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: Checkbox(
+          value: todo.isCompleted,
+          onChanged: (v) => bloc.add(
+            TodosOverviewTodoCompletionToggled(
+              todo: todo,
+              isCompleted: v ?? false,
             ),
-          );
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        title: Text(
+          todo.title,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            decoration: todo.isCompleted ? TextDecoration.lineThrough : null,
+            color: todo.isCompleted ? Colors.grey : Colors.white,
+          ),
+        ),
+        subtitle: todo.description.isNotEmpty
+            ? Text(
+                todo.description,
+                style: TextStyle(
+                  fontSize: 14,
+                  decoration: todo.isCompleted ? TextDecoration.lineThrough : null,
+                  color: todo.isCompleted ? Colors.grey.shade600 : Colors.grey.shade400,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              )
+            : null,
+        onTap: () {
+          Navigator.of(context).push(EditTodoPage.route(todo: todo));
         },
       ),
-      onTap: () {
-        Navigator.of(context).push(EditTodoPage.route(todo: todo));
-      },
     );
   }
 }

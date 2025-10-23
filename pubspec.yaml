@@ -1,0 +1,45 @@
+name: flutter_todos
+description: An example todos app that showcases bloc state management patterns.
+version: 1.0.0+1
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+  flutter: ^3.35.0
+
+dependencies:
+  bloc: ^9.0.1
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.0.0
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.3
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+  todos_api:
+    path: packages/todos_api
+  todos_repository:
+    path: packages/todos_repository
+  local_storage_todos_api:
+    path: packages/local_storage_todos_api
+
+dev_dependencies:
+  bloc_test: ^10.0.0
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.4
+  build_runner: ^2.2.0
+  json_serializable: ^6.3.1
+  flutter_launcher_icons: ^0.13.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/icons/icon.png
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/icon.png"

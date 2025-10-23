@@ -1,0 +1,17 @@
+name: todos_repository
+description: A repository that handles todo related requests.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+
+dependencies:
+  todos_api:
+    path: ../todos_api
+
+dev_dependencies:
+  test: ^1.21.4
+
+flutter:
+  uses-material-design: false
